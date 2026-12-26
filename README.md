@@ -6,10 +6,12 @@ GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte
 
 ## Applications
 
-| Application | Adresse | Dépôt |
-|---|---|---|
-| Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) | [bierometre](https://github.com/dads-outils/bierometre) |
-| Questionnaire 2027 | [/Questionnaire-2027/](https://dads-outils.github.io/Questionnaire-2027/) | [Questionnaire-2027](https://github.com/dads-outils/Questionnaire-2027) |
+| Application | Adresse |
+|---|---|
+| Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) |
+| Questionnaire 2027 | [/Questionnaire-2027/](https://dads-outils.github.io/Questionnaire-2027/) |
+
+© 2026 dadsappli — tous droits réservés.
 
 ## Ajouter une application
 
