@@ -2,7 +2,7 @@
 
 Page d'accueil des applications publiées sur [dads-outils.github.io](https://dads-outils.github.io/).
 
-GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte>.github.io`. Chaque application reste dans son propre dépôt et s'ajoute au chemin correspondant.
+GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte>.github.io`. Chaque application reste dans son propre dépôt et s'ajoute au chemin correspondant. Exception provisoire : le Carnet de santé menuiserie est un dossier de ce dépôt, à déplacer dans le sien.
 
 ## Applications
 
@@ -10,6 +10,7 @@ GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte
 |---|---|
 | Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) |
 | Questionnaire 2027 | [/Questionnaire-2027/](https://dads-outils.github.io/Questionnaire-2027/) |
+| Carnet de santé menuiserie | [/carnet/](https://dads-outils.github.io/carnet/) |
 
 © 2026 dadsappli — tous droits réservés.
 
