@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carnet santé">
-<meta name="description" content="Outil de relevé sur site pour menuiseries extérieures bois. On crée un bâtiment, puis une fiche par ouvrage avec des photos, une référence automatique et neuf points de contrôle à cocher. On peut joindre une image de caméra thermique, des températures relevées et la localisation du point froid. Les cotes en millimètres donnent le linéaire de joint et la surface de peinture. L'état se cote de 1 à 4 et le carnet s'exporte en PDF ou en tableur. Ressemble à un carnet d'inspection ou à une application d'état des lieux de terrain.">
+<meta name="description" content="Outil de relevé sur site pour menuiseries extérieures bois. On crée un bâtiment, puis une fiche par ouvrage avec des photos, une référence automatique et onze points de contrôle à cocher. On peut joindre une image de caméra thermique, des températures relevées et la localisation du point froid. Les cotes en millimètres donnent le linéaire de joint et la surface de peinture. L'état se cote de 1 à 4 et le carnet s'exporte en PDF ou en tableur. Ressemble à un carnet d'inspection ou à une application d'état des lieux de terrain.">
 <style>
 :root{
   --vert:#354A49; --vert-fonce:#1E2A28; --ocre:#EEA35D; --creme:#F7F4EE;
@@ -508,9 +508,11 @@ const DEFAUTS = [
   ["rotation",  "Organes de rotation défectueux",       2],
   ["fermeture", "Organes de fermeture défectueux",      2],
   ["evac",      "Trous d'évacuation bouchés",           2],
-  ["peinture",  "Reprise de peinture nécessaire",       3],
+  ["retouche",  "Reprise ponctuelle de peinture",       2],
+  ["peinture",  "Remise en peinture complète",          3],
   ["petitsbois","Petits bois collés manquants",         2],
   ["grille",    "Grille d'aération encrassée",          2],
+  ["remplacer", "Ouvrage obsolète ou à remplacer",      4],
 ];
 const TYPOS = ["Fenêtre 2 vantaux","Fenêtre 1 vantail","Porte 1 vantail","Porte 2 vantaux",
                "Châssis fixe","Imposte","Volet battant (la paire)","Autre"];
@@ -1058,7 +1060,12 @@ function vueFiche(){
     champ("Hauteur (mm)","hauteur",o.hauteur,"decimal","Ex. 1570"),
     champ("Largeur (mm)","largeur",o.largeur,"decimal","Ex. 920")));
   const qte = el("div",{id:"bloc-qte"});
-  const majQte = () => { qte.textContent=""; const q = quantites(o);
+  const majQte = () => { qte.textContent="";
+    const brutes = [nb(o.hauteur), nb(o.largeur)].filter(v => isFinite(v) && v > 0);
+    if(brutes.some(v => v < 100))
+      qte.append(el("p",{style:"margin:10px 0 0;padding:9px 11px;background:#FDECEA;border-left:3px solid #B3261E;border-radius:4px;font-size:12.5px;line-height:1.45;color:#7A1C14",
+        text:"Cote inférieure à 100 mm : les cotes se saisissent en millimètres, pas en centimètres ni en mètres. Une fenêtre de 1,20 m se saisit 1200."}));
+    const q = quantites(o);
     if(!q){ qte.append(el("p",{class:"aide",style:"margin:8px 0 0",
       text:"Renseignez hauteur et largeur, en millimètres, pour obtenir le linéaire de joint et la surface de peinture."})); return; }
     const l = (nom,val,u) => el("div",{style:"display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--pale)"},
@@ -1401,7 +1408,7 @@ async function pdfCarnet(s, liste){
       d.text("POINTS À REPRENDRE", L, yi);
       d.setFont("helvetica","normal").setTextColor(...encre).setFontSize(9);
       let yy = yi + 5;
-      if(!repris.length){ d.setTextColor(...gris); d.text("Aucun — ouvrage conforme sur les neuf points de contrôle.", L, yy); yy += 5; }
+      if(!repris.length){ d.setTextColor(...gris); d.text("Aucun — ouvrage conforme sur les onze points de contrôle.", L, yy); yy += 5; }
       else repris.forEach((dd,k)=>{
         const col = k % 2, ligne = Math.floor(k/2);
         d.text("• "+dd[1], L + col*(LARG/2), yi+5+ligne*4.6);
