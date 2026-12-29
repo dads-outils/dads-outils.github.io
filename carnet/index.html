@@ -502,19 +502,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 /* ---------- référentiel ---------- */
 const DEFAUTS = [
-  ["vitrage",   "Vitrage abîmé, fêlé ou cassé",        2],
-  ["gauchi",    "Menuiserie gauchie",                   4],
-  ["joints",    "Joints à remplacer",                   2],
-  ["rotation",  "Organes de rotation défectueux",       2],
-  ["fermeture", "Organes de fermeture défectueux",      2],
-  ["evac",      "Trous d'évacuation bouchés",           2],
-  ["retouche",  "Reprise ponctuelle de peinture",       2],
-  ["peinture",  "Remise en peinture complète",          3],
-  ["petitsbois","Petits bois collés manquants",         2],
-  ["grille",    "Grille d'aération encrassée",          2],
-  ["remplacer", "Ouvrage obsolète ou à remplacer",      4],
+  ["vitrage",   "Vitrage abîmé, fêlé ou cassé",                2, "État et fonctionnement"],
+  ["gauchi",    "Menuiserie gauchie",                           4, "État et fonctionnement"],
+  ["rotation",  "Organes de rotation défectueux",               2, "État et fonctionnement"],
+  ["fermeture", "Organes de fermeture défectueux",              2, "État et fonctionnement"],
+  ["evac",      "Trous d'évacuation bouchés",                   2, "État et fonctionnement"],
+  ["petitsbois","Petits bois collés manquants",                 2, "État et fonctionnement"],
+  ["grille",    "Grille d'aération encrassée",                  2, "État et fonctionnement"],
+  ["joints",    "Joints à remplacer",                           2, "Étanchéité"],
+  ["gorge",     "Pas de joint : gorge à créer",                 3, "Étanchéité"],
+  ["mastpart",  "Remastiquage partiel",                         2, "Vitrerie"],
+  ["masttot",   "Remastiquage total",                           3, "Vitrerie"],
+  ["retouche",  "Reprise ponctuelle de peinture",               2, "Peinture"],
+  ["peinture",  "Remise en peinture — face extérieure",         3, "Peinture"],
+  ["peintint",  "Remise en peinture — face intérieure",         3, "Peinture"],
+  ["remplacer", "À refaire à l'identique",                      4, "Remplacement"],
+  ["moderne",   "À remplacer, modèle courant",                  4, "Remplacement"],
 ];
-const TYPOS = ["Fenêtre 2 vantaux","Fenêtre 1 vantail","Porte 1 vantail","Porte 2 vantaux",
+const TYPOS = ["Fenêtre 2 vantaux","Fenêtre 1 vantail",
+               "Porte vitrée 1 vantail","Porte pleine 1 vantail",
+               "Porte vitrée 2 vantaux","Porte pleine 2 vantaux",
                "Châssis fixe","Imposte","Volet battant (la paire)","Autre"];
 /* points froids que la caméra thermique localise ; chacun appelle une reprise différente */
 /* Cotes saisies en millimètres, quantités calculées en mètres. Repères de l'étude Batigest
@@ -532,6 +539,36 @@ function quantites(o){
            peinture: 2*tableau };
 }
 const m2 = v => fr(v.toFixed(2));
+
+/* Bordereau de quantités : ce qui part au bureau pour chiffrer.
+   Une ligne par prestation, la quantité cumulée, et les ouvrages concernés. */
+function bordereau(liste){
+  const L = new Map();
+  const add = (nom, unite, q, ref) => {
+    if(!L.has(nom)) L.set(nom, {nom, unite, q:0, refs:[]});
+    const e = L.get(nom); e.q += q; if(ref && !e.refs.includes(ref)) e.refs.push(ref);
+  };
+  for(const o of liste){
+    const q = quantites(o), r = o.ref || "sans repère", d = o.defauts || {};
+    const lin = q ? q.perif + q.battement : 0, tab = q ? q.tableau : 0;
+    add("Visite d'entretien — " + (o.typologie || "typologie non renseignée"), "U", 1, r);
+    if(d.joints)     add("Joint de frappe, remplacement", "ml", lin, r);
+    if(d.gorge)      add("Gorge à créer et joint posé", "ml", lin, r);
+    if(d.mastpart)   add("Remastiquage partiel", "U", 1, r);
+    if(d.masttot)    add("Remastiquage total", "U", 1, r);
+    if(d.vitrage)    add("Vitrage à remplacer", "U", 1, r);
+    if(d.gauchi)     add("Ouvrant gauchi, recalage", "U", 1, r);
+    if(d.rotation)   add("Organes de rotation, révision", "U", 1, r);
+    if(d.fermeture)  add("Organes de fermeture, révision", "U", 1, r);
+    if(d.petitsbois) add("Petits bois collés à remplacer", "U", 1, r);
+    if(d.retouche)   add("Reprise ponctuelle de peinture", "U", 1, r);
+    if(d.peinture)   add("Remise en peinture, face extérieure", "m²", tab, r);
+    if(d.peintint)   add("Remise en peinture, face intérieure", "m²", tab, r);
+    if(d.remplacer)  add("Menuiserie à refaire à l'identique", "U", 1, r);
+    if(d.moderne)    add("Menuiserie de remplacement, modèle courant", "U", 1, r);
+  }
+  return [...L.values()].sort((a,b)=> a.nom.localeCompare(b.nom,"fr"));
+}
 
 function totaux(liste){
   const t = {joint:0, peinture:0, tableau:0, cotes:0, sans:0};
@@ -751,6 +788,7 @@ window.addEventListener("pagehide", chronoArret);
 
 function rendre(){
   chronoMaj();
+  try{ window.scrollTo(0,0); }catch(e){}
   if(tic){ clearInterval(tic); tic = null; }
   vue.textContent=""; barre.textContent=""; barre.hidden=true;
   $("back").hidden = S.vue==="sites";
@@ -904,6 +942,22 @@ function vueSite(){
       vue.append(c);
     }
 
+    const bd = bordereau(liste);
+    if(bd.length){
+      const b = el("div",{class:"carte"});
+      b.append(el("p",{class:"ligne2",style:"margin:0 0 8px",text:"Bordereau de quantités"}));
+      for(const x of bd)
+        b.append(el("div",{style:"display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--pale)"},
+          el("div",{style:"min-width:0"},
+            el("span",{style:"font-size:13.5px",text:x.nom}),
+            el("p",{style:"margin:2px 0 0;font-size:11.5px;color:var(--doux)",text:x.refs.join(", ")})),
+          el("strong",{style:"font-size:14.5px;white-space:nowrap",
+            text:(x.unite==="U" ? String(Math.round(x.q)) : m2(x.q)) + " " + x.unite})));
+      b.append(el("p",{class:"aide",style:"margin:9px 0 0",
+        text:"Les quantités de joint et de peinture sortent des cotes : un ouvrage sans cotes compte pour zéro. Aucun prix ici — le chiffrage se fait au bureau."}));
+      vue.append(b);
+    }
+
     const t = totaux(liste);
     if(t.cotes){
       const q = el("div",{class:"carte"});
@@ -935,6 +989,7 @@ function vueSite(){
         el("div",{class:"corps"},
           el("p",{class:"ligne1",text:(o.ref||"—")+" · "+(o.typologie||"Ouvrage")}),
           el("p",{class:"ligne2",text:(o.localisation? o.localisation+" · ":"")+(nb?nb+" point"+(nb>1?"s":"")+" à reprendre":"Aucun défaut")}),
+          o.fini ? null : el("p",{class:"att",text:"à compléter"}),
           pend? el("p",{class:"att",text:"photo en attente d'envoi"}) : null),
         el("span",{class:"cot cot"+c,text:String(c)}))));
   }
@@ -1087,7 +1142,10 @@ function vueFiche(){
   /* points de contrôle */
   vue.append(el("h2",{class:"sect",text:"Points de contrôle"}));
   vue.append(el("p",{class:"aide",style:"margin:-4px 0 10px",text:"Touchez un point uniquement s'il pose problème. Ce qui n'est pas coché est réputé conforme."}));
-  for(const [cle,nom] of DEFAUTS){
+  let groupe = null;
+  for(const [cle,nom,,grp] of DEFAUTS){
+    if(grp && grp !== groupe){ groupe = grp;
+      vue.append(el("p",{class:"ch",style:"margin:16px 0 6px",text:grp})); }
     const on = !!o.defauts?.[cle];
     vue.append(el("button",{class:"def","aria-pressed":on?"true":"false",onclick:async ev=>{
       o.defauts = {...(o.defauts||{})}; o.defauts[cle] = !o.defauts[cle];
@@ -1169,9 +1227,10 @@ function vueFiche(){
   }}));
 
   barre.hidden=false;
+  const clore = () => { o.fini = true; pousser(o); };
   barre.append(
-    el("button",{class:"btn sec",text:"Ouvrages",onclick:()=>{S.vue="site";rendre();}}),
-    el("button",{class:"btn",text:"Ouvrage suivant",onclick:()=>nouvelOuvrage(s)}));
+    el("button",{class:"btn sec",text:"Ouvrage terminé",onclick:()=>{ clore(); S.vue="site"; rendre(); }}),
+    el("button",{class:"btn",text:"Suivant",onclick:()=>{ clore(); nouvelOuvrage(s); }}));
 }
 
 function majCot(o){
@@ -1222,9 +1281,25 @@ function exporter(s, liste){
       onclick:()=>{ fin(); pdfCarnet(s,liste); }}),
     el("button",{class:"btn sec",style:"width:100%;margin-bottom:9px",text:"Tableau CSV",
       onclick:()=>{ fin(); csvCarnet(s,liste); }}),
+    el("button",{class:"btn sec",style:"width:100%;margin-bottom:9px",text:"Bordereau de quantités",
+      onclick:()=>{ fin(); csvBordereau(s,liste); }}),
     el("button",{class:"btn-rg",style:"color:var(--doux);margin:4px auto 0",text:"Annuler",onclick:fin})));
   fond.addEventListener("click",e=>{ if(e.target===fond) fin(); });
   document.body.append(fond);
+}
+
+/* Le bordereau part au bureau : une ligne par prestation, prête à chiffrer. */
+function csvBordereau(s, liste){
+  const bd = bordereau(liste);
+  if(!bd.length){ alertDoux("Aucune prestation à reporter."); return; }
+  const ech = v => { const t = String(v ?? ""); return /[";\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; };
+  const lignes = [["Prestation","Unité","Quantité","Ouvrages concernés","Nombre d'ouvrages"].join(";")];
+  for(const x of bd)
+    lignes.push([x.nom, x.unite, x.unite==="U" ? String(Math.round(x.q)) : m2(x.q),
+                 x.refs.join(" "), String(x.refs.length)].map(ech).join(";"));
+  const txt = "\uFEFF" + lignes.join("\r\n") + "\r\n";
+  livrer(new Blob([txt],{type:"text/csv;charset=utf-8"}),
+         nomFichier(s,"csv").replace("Carnet de sante","Bordereau"), txt);
 }
 
 function csvCarnet(s, liste){
