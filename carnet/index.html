@@ -24,6 +24,9 @@ body{background:var(--creme);color:var(--encre);font:16px/1.45 -apple-system,Bli
 button{font:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px 96px}
+/* quand le navigateur fait défiler vers un champ qu'on vient de toucher, il le place
+   au bord bas de la fenêtre, donc sous la barre fixe. On lui réserve sa hauteur. */
+html{scroll-padding-bottom:100px}
 </style>
 </head>
 <body>
@@ -523,6 +526,28 @@ const TYPOS = ["Fenêtre 2 vantaux","Fenêtre 1 vantail",
                "Porte vitrée 1 vantail","Porte pleine 1 vantail",
                "Porte vitrée 2 vantaux","Porte pleine 2 vantaux",
                "Châssis fixe","Imposte","Volet battant (la paire)","Autre"];
+
+/* Le repère encode la position : niveau, façade, puis le rang sur cette façade.
+   RDC-N-03 se décode sans clé — rez-de-chaussée, façade nord, 3e ouvrage. Le client
+   se place devant la façade et compte, sans carnet et sans téléphone. */
+const NIVEAUX = ["SS","RDC","R+1","R+2","R+3","R+4","COMB"];
+const FACADES = ["N","NE","E","SE","S","SO","O","NO"];
+const NIVEAUX_L = {"SS":"Sous-sol","RDC":"Rez-de-chaussée","R+1":"1er étage","R+2":"2e étage",
+                   "R+3":"3e étage","R+4":"4e étage","COMB":"Combles"};
+const FACADES_L = {"N":"Nord","NE":"Nord-est","E":"Est","SE":"Sud-est",
+                   "S":"Sud","SO":"Sud-ouest","O":"Ouest","NO":"Nord-ouest"};
+
+/* Identifiant pérenne : ce qui sera écrit dans la puce NFC posée sur l'ouvrage, et
+   qui ne doit jamais changer, même si le repère change. Base 32 de Crockford, sans
+   I, L, O ni U, pour qu'une relecture à l'oeil ne confonde aucun caractère.
+   Le domaine est le nôtre : si l'outil change un jour, on redirige l'adresse et
+   aucune puce n'est à remplacer. */
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const URL_CARNET = "https://patrimoineauthier.fr/c/";
+function identifiant(){
+  const a = new Uint8Array(8); crypto.getRandomValues(a);
+  return "PA-" + new Date().getFullYear() + "-" + Array.from(a, b => B32[b & 31]).join("");
+}
 /* points froids que la caméra thermique localise ; chacun appelle une reprise différente */
 /* Cotes saisies en millimètres, quantités calculées en mètres. Repères de l'étude Batigest
    de Breuillet (devis ME26-134) : pour une fenêtre 2 vantaux de 1570 x 920 mm elle porte
@@ -1031,16 +1056,26 @@ async function supprimerSite(s){
   await chargerAttente(); majEtat(); rendre();
 }
 
-function prefixe(bat){
-  const m = (bat||"OUV").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().match(/[A-Z]+/g)||["OUV"];
-  return (m.length>1 ? m.map(w=>w[0]).join("") : m[0].slice(0,3)).slice(0,4);
+/* Le rang repart à 01 sur chaque couple niveau-façade. */
+function composeRef(o, liste){
+  const tete = (o.niveau || "RDC") + "-" + (o.facade || "N") + "-";
+  const max = liste.reduce((a,x)=>{
+    if(x.id === o.id || !String(x.ref||"").startsWith(tete)) return a;
+    const m = String(x.ref).match(/(\d+)$/); return Math.max(a, m ? +m[1] : 0);
+  },0);
+  return tete + String(max+1).padStart(2,"0");
 }
 function nouvelOuvrage(s){
   const liste = S.ouvrages.filter(o=>o.siteId===s.id);
-  const max = liste.reduce((a,o)=>{const m=(o.ref||"").match(/(\d+)$/); return Math.max(a, m?+m[1]:0);},0);
-  const o = { id:uid("o-"), siteId:s.id, ref:prefixe(s.batiment)+"-"+String(max+1).padStart(2,"0"),
+  /* on hérite du niveau et de la façade précédents : sur site on fait une façade
+     entière avant de se déplacer */
+  const d = liste[liste.length-1];
+  const o = { id:uid("o-"), siteId:s.id,
+              niveau: d?.niveau || "RDC", facade: d?.facade || "N",
+              identifiant: identifiant(),
               typologie:TYPOS[0], localisation:"", defauts:{}, cotation:null, observation:"",
               photos:[], cree:new Date().toISOString() };
+  o.ref = composeRef(o, liste);
   S.ouvrages.push(o); S.touche=true; S.ouvrageId=o.id; S.vue="fiche"; rendre();
 }
 
@@ -1055,9 +1090,20 @@ function champ(libelle, cle, valeur, type="text", ph=""){
       : el("input",{class:"champ",id,"data-cle":cle,type,value:valeur||"",placeholder:ph}));
 }
 
+function selecteur(libelle, cle, options, valeur, libelles){
+  const id = "f-"+cle;
+  const g = el("div",{class:"grp"}, el("label",{class:"ch",for:id,text:libelle}));
+  const sel = el("select",{class:"champ",id,"data-cle":cle});
+  for(const v of options)
+    sel.append(el("option",{value:v,selected:valeur===v}, libelles ? libelles[v]+" ("+v+")" : v));
+  g.append(sel); return g;
+}
+
 function vueFiche(){
   const o = S.ouvrages.find(x=>x.id===S.ouvrageId);
   if(!o){ S.vue="site"; return rendre(); }
+  /* fiches créées avant l'identifiant pérenne : on leur en attribue un à l'ouverture */
+  if(!o.identifiant){ o.identifiant = identifiant(); S.touche = true; }
   const s = S.sites.find(x=>x.id===o.siteId) || {};
   $("titre").textContent = o.ref || "Ouvrage";
   $("sous").textContent = (s.batiment||"") + (s.commune? " · "+s.commune : "");
@@ -1105,12 +1151,14 @@ function vueFiche(){
   vue.append(el("h2",{class:"sect",text:"Identification"}));
   const idf = el("div",{class:"carte"});
   idf.append(el("div",{class:"duo"},
-    champ("Référence","ref",o.ref),
-    (()=>{ const g=el("div",{class:"grp"},el("label",{class:"ch",for:"f-typologie",text:"Typologie"}));
-      const sel=el("select",{class:"champ",id:"f-typologie","data-cle":"typologie"});
-      for(const t of TYPOS) sel.append(el("option",{value:t,selected:o.typologie===t},t));
-      g.append(sel); return g; })()));
-  idf.append(champ("Localisation","localisation",o.localisation,"text","Ex. façade sud, 1er étage"));
+    selecteur("Niveau","niveau",NIVEAUX,o.niveau||"RDC",NIVEAUX_L),
+    selecteur("Façade","facade",FACADES,o.facade||"N",FACADES_L)));
+  idf.append(el("div",{class:"duo"},
+    champ("Repère","ref",o.ref),
+    selecteur("Typologie","typologie",TYPOS,o.typologie)));
+  idf.append(el("p",{class:"aide",style:"margin:0 0 10px",
+    text:"Le repère se compose tout seul à partir du niveau et de la façade. Modifiez-le seulement pour reprendre un carnet de repérage existant."}));
+  idf.append(champ("Localisation","localisation",o.localisation,"text","Ex. chambre nord-est, sacristie"));
   idf.append(el("div",{class:"duo"},
     champ("Hauteur (mm)","hauteur",o.hauteur,"decimal","Ex. 1570"),
     champ("Largeur (mm)","largeur",o.largeur,"decimal","Ex. 920")));
@@ -1135,8 +1183,43 @@ function vueFiche(){
       text:"Surface de peinture comptée à deux fois la surface en tableau, comme dans nos études. Elle ne tient pas compte du développé réel des moulures et petits bois."}));
   };
   majQte(); idf.append(qte);
-  idf.addEventListener("input",async e=>{ o[e.target.dataset.cle]=e.target.value; majQte(); planifier(o); });
-  idf.addEventListener("change",async e=>{ o[e.target.dataset.cle]=e.target.value; majQte(); planifier(o); });
+
+  /* identifiant pérenne et adresse à écrire dans la puce NFC */
+  const ident = el("div",{style:"margin-top:14px;padding:10px 11px;background:#F4F2ED;border-radius:5px"});
+  ident.append(
+    el("p",{style:"margin:0 0 3px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#5C6B63",
+            text:"Identifiant pérenne"}),
+    el("p",{style:"margin:0 0 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;word-break:break-all",
+            text:o.identifiant || "—"}));
+  if(o.identifiant){
+    const adresse = URL_CARNET + o.identifiant;
+    const bcopie = el("button",{class:"btn sec",style:"width:100%",
+                                text:"Copier l'adresse pour la puce NFC"});
+    bcopie.addEventListener("click", async ()=>{
+      try { await navigator.clipboard.writeText(adresse); bcopie.textContent = "Adresse copiée"; }
+      catch { bcopie.textContent = adresse; }
+      setTimeout(()=>{ bcopie.textContent = "Copier l'adresse pour la puce NFC"; }, 2500);
+    });
+    ident.append(bcopie, el("p",{class:"aide",style:"margin:8px 0 0",
+      text:"À écrire dans la puce avec une application d'écriture NFC. L'identifiant ne change jamais, même si le repère change."}));
+  }
+  idf.append(ident);
+  const saisir = e => {
+    const cle = e.target.dataset.cle; if(!cle) return;
+    o[cle] = e.target.value;
+    if(cle === "ref") o.refManuel = true;
+    if((cle === "niveau" || cle === "facade") && !o.refManuel){
+      o.ref = composeRef(o, S.ouvrages.filter(x => x.siteId === o.siteId));
+      const ir = $("f-ref"); if(ir) ir.value = o.ref;
+    }
+    /* l'en-tête suit le repère, qu'il soit composé ou saisi à la main */
+    if(cle === "ref" || cle === "niveau" || cle === "facade"){
+      const ti = $("titre"); if(ti) ti.textContent = o.ref || "Ouvrage";
+    }
+    majQte(); planifier(o);
+  };
+  idf.addEventListener("input", saisir);
+  idf.addEventListener("change", saisir);
   vue.append(idf);
 
   /* points de contrôle */
@@ -1303,7 +1386,8 @@ function csvBordereau(s, liste){
 }
 
 function csvCarnet(s, liste){
-  const tete = ["Référence","Typologie","Localisation","Hauteur (mm)","Largeur (mm)",
+  const tete = ["Repère","Identifiant","Adresse NFC","Niveau","Façade",
+                "Typologie","Localisation","Hauteur (mm)","Largeur (mm)",
                 "Surface en tableau (m²)","Joint périphérie (ml)","Joint battement (ml)","Peinture 2 faces (m²)",
                 "Temps passé (s)","Temps passé","Cotation","État",
                 ...DEFAUTS.map(d=>d[1]),
@@ -1314,7 +1398,9 @@ function csvCarnet(s, liste){
     const a = nb(o.th?.amb), b = nb(o.th?.surf);
     const ph = photos(o);
     const q = quantites(o);
-    return [o.ref, o.typologie, o.localisation,
+    return [o.ref, o.identifiant || "", o.identifiant ? URL_CARNET+o.identifiant : "",
+      o.niveau || "", o.facade || "",
+      o.typologie, o.localisation,
       o.hauteur ?? "", o.largeur ?? "",
       q?m2(q.tableau):"", q?m2(q.perif):"", q&&q.battement?m2(q.battement):"", q?m2(q.peinture):"",
       dureeTotale(o) || "", dureeTotale(o) ? duree(dureeTotale(o)) : "",
@@ -1388,7 +1474,7 @@ async function pdfCarnet(s, liste){
     /* couverture */
     let y = entete();
     d.setFont("helvetica","bold").setFontSize(23).setTextColor(...encre);
-    d.text("Carnet de santé menuiserie", L, y+8);
+    d.text("Carnet de santé", L, y+8);
     d.text("des menuiseries extérieures", L, y+17);
     y += 30;
     d.setFontSize(14).text(s.batiment||"Bâtiment", L, y); y += 7;
@@ -1400,6 +1486,25 @@ async function pdfCarnet(s, liste){
     d.text("Relevé du "+dt+(s.auteur? " par "+s.auteur : ""), L, y); y += 6;
     d.setTextColor(...encre).setFont("helvetica","bold");
     d.text(liste.length+" ouvrage"+(liste.length>1?"s":"")+" relevé"+(liste.length>1?"s":""), L, y); y += 14;
+
+    /* clé de lecture des repères : sans elle le carnet n'est pas utilisable sur place */
+    d.setFontSize(9).setTextColor(...gris).setFont("helvetica","normal");
+    d.text("COMMENT LIRE LES REPÈRES", L, y); y += 6;
+    d.setFontSize(10).setTextColor(...encre);
+    /* l'exemple doit être un repère réellement composé : un repère saisi à la main
+       contredirait la clé de lecture qu'on est en train d'expliquer */
+    const ex = liste.find(o => o.niveau && o.facade
+                            && String(o.ref||"").startsWith(o.niveau+"-"+o.facade+"-"));
+    const exr = (ex && ex.ref) || "RDC-N-03";
+    const exn = NIVEAUX_L[ex?.niveau] || "rez-de-chaussée";
+    const exf = FACADES_L[ex?.facade] || "Nord";
+    const exi = (String(exr).match(/(\d+)$/)||[,"3"])[1].replace(/^0+/,"");
+    d.text(exr, L, y);
+    d.setTextColor(...gris).setFontSize(9.5);
+    d.text("niveau · façade · rang sur la façade", L+34, y); y += 5.5;
+    d.setFontSize(9.5);
+    d.text("Soit : "+exn.toLowerCase()+", façade "+exf.toLowerCase()+", "+exi+(exi==="1"?"er":"e")+" ouvrage de cette façade.", L, y); y += 5;
+    d.text("Placez-vous devant la façade et comptez de gauche à droite.", L, y); y += 12;
 
     d.setFontSize(9).setTextColor(...gris).setFont("helvetica","normal");
     d.text("RÉPARTITION PAR COTATION", L, y); y += 6;
@@ -1452,6 +1557,8 @@ async function pdfCarnet(s, liste){
       d.text([o.typologie, o.localisation, qo ? fr(nb(o.hauteur))+" x "+fr(nb(o.largeur))+" mm" : null]
              .filter(Boolean).join(" · "), L+14, y0+10.5);
       d.setFontSize(8.5).text(COTATIONS[c], R, y0+5.5, {align:"right"});
+      if(o.identifiant) d.setFontSize(7).text(o.identifiant, R, y0+10.5, {align:"right"});
+      d.setFontSize(8.5);
 
       let yi = y0 + 15;
       const boites = [["v","État constaté"],["th","Image thermique"]];
