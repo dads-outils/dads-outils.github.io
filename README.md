@@ -6,8 +6,6 @@ GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte
 
 ## Applications
 
-Le dossier `carnet/` contient le Carnet de santé menuiserie, outil professionnel en cours de déplacement vers un espace distinct. Il n'est plus listé dans le menu, mais reste servi à son adresse le temps de la migration.
-
 | Application | Adresse |
 |---|---|
 | Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) |
@@ -21,3 +19,7 @@ Le dossier `carnet/` contient le Carnet de santé menuiserie, outil professionne
 Dupliquez un bloc `<article class="app">` dans `index.html`, puis changez l'émoji, le titre, la description et les deux liens. Le chemin d'ouverture est `./<nom-du-dépôt>/`, en respectant les majuscules du nom.
 
 Le fichier vide `.nojekyll` désactive le traitement Jekyll : la page est servie telle quelle.
+
+## Outils métier
+
+Les applications professionnelles sont publiées séparément, sur [dads-outils-pro.github.io](https://dads-outils-pro.github.io/).
