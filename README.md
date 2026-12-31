@@ -9,6 +9,7 @@ GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte
 | Application | Adresse |
 |---|---|
 | Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) |
+| Le Verromètre | [/verrometre/](https://dads-outils.github.io/verrometre/) |
 | Questionnaire 2027 | [/Questionnaire-2027/](https://dads-outils.github.io/Questionnaire-2027/) |
 | Carnet de santé menuiserie | [/carnet/](https://dads-outils.github.io/carnet/) |
 
