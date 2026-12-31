@@ -11,6 +11,7 @@ GitHub sert ce dépôt à la racine du domaine parce qu'il porte le nom `<compte
 | Le Bièromètre | [/bierometre/](https://dads-outils.github.io/bierometre/) |
 | Le Verromètre | [/verrometre/](https://dads-outils.github.io/verrometre/) |
 | Questionnaire 2027 | [/Questionnaire-2027/](https://dads-outils.github.io/Questionnaire-2027/) |
+| Belles formules du quotidien | [/formule-mathematique/](https://dads-outils.github.io/formule-mathematique/) |
 
 © 2026 dadsappli — tous droits réservés.
 
