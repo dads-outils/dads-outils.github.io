@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belles formules du quotidien</title>
+<meta name="description" content="20 formules mathématiques et physiques remarquables, chacune avec son schéma et son usage concret : équerrage d'un chantier, flash d'un photographe, intérêts d'un crédit, tolérances d'atelier.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dads-outils.github.io/formules/">
+<meta property="og:title" content="Belles formules du quotidien">
+<meta property="og:description" content="20 formules qui tiennent sur une ligne, chacune avec son dessin et ce qu'elle sert vraiment à faire.">
+<meta property="og:image" content="https://dads-outils.github.io/formules/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Belles formules du quotidien — 20 formules illustrées">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&family=Crimson+Pro:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Carnet de formules : colonne unique, fiches dépliantes, schémas au trait */
+:root{
+  --paper:#eef2f5; --card:#ffffff; --ink:#15222e; --muted:#5b6c7b;
+  --accent:#1d4e6f; --accent2:#8b1d3f; --rule:#d5dde4; --glow:#e8eef3;
+  --display:'Fraunces',Georgia,serif; --body:'Public Sans',system-ui,sans-serif;
+  --math:'Crimson Pro',Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0d161f; --card:#152230; --ink:#e4ecf3; --muted:#9cb0c0;
+  --accent:#7ab4d8; --accent2:#e493ab; --rule:#2a3a49; --glow:#1b2c3b; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#0d161f; --card:#152230; --ink:#e4ecf3; --muted:#9cb0c0;
+  --accent:#7ab4d8; --accent2:#e493ab; --rule:#2a3a49; --glow:#1b2c3b; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:46rem;margin:0 auto;padding:0 16px 64px}
+header.top{padding:28px 0 18px;border-bottom:1px solid var(--rule)}
+header.top h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.1;letter-spacing:-.01em}
+header.top p{color:var(--muted);margin:.6rem 0 0;font-size:.95rem;max-width:34rem}
+.count{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+</style>
+<div class="wrap">
+<header class="top">
+  <h1>Belles formules du quotidien</h1>
+  <p><span class="count" id="total">16</span> formules qui tiennent sur une ligne, chacune avec son dessin et ce qu'elle sert vraiment à faire — sur un chantier, derrière un appareil photo ou devant un relevé de banque.</p>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.search{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
+.search:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 11px;border:1px solid var(--rule);border-radius:999px;background:transparent;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.empty{display:none;color:var(--muted);padding:28px 4px;font-style:italic}
+</style>
+<div class="tools">
+  <input class="search" id="q" type="search" placeholder="Chercher : triangle, photo, crédit, bruit…" aria-label="Chercher une formule">
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par domaine"></div>
+</div>
+<p class="empty" id="empty">Aucune formule ne correspond.</p>
+
+<style>
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.card.open{border-color:var(--accent)}
+.head{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:start;width:100%;padding:14px;background:none;border:0;text-align:left;cursor:pointer}
+.num{font-family:var(--display);font-weight:700;font-size:.8rem;color:var(--accent);background:var(--glow);border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.name{font-family:var(--display);font-weight:700;font-size:1.05rem;line-height:1.25}
+.dom{grid-column:2;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.caret{color:var(--muted);transition:transform .18s;font-size:1.1rem;line-height:1}
+.card.open .caret{transform:rotate(180deg)}
+.eq{grid-column:1/-1;font-family:var(--math);font-size:1.5rem;color:var(--ink);padding:4px 2px 0;overflow-x:auto;white-space:nowrap}
+.eq sub,.eq sup{font-size:.6em}
+.gist{grid-column:1/-1;color:var(--muted);font-size:.92rem}
+.gist b{color:var(--ink);font-weight:600}
+.body{display:none;padding:0 14px 16px;border-top:1px solid var(--rule);margin-top:4px}
+.card.open .body{display:block}
+.body h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:16px 0 6px;font-family:var(--body);font-weight:600}
+.body p{margin:0 0 8px}
+.fig{margin:4px 0 2px;background:var(--glow);border-radius:10px;padding:10px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.fig figcaption{color:var(--muted);font-size:.82rem;text-align:center;margin-top:6px}
+.stroke{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hl{fill:none;stroke:var(--accent2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ac{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dash{stroke-dasharray:4 4}
+.fillac{fill:var(--accent);opacity:.16}
+.lbl{font-family:var(--math);font-size:13px;fill:var(--ink)}
+.lbl2{font-family:var(--body);font-size:11px;fill:var(--muted)}
+.tip{background:var(--glow);border-left:3px solid var(--accent2);padding:9px 11px;border-radius:0 8px 8px 0;font-size:.92rem;margin-top:6px}
+</style>
+<div class="list" id="list"></div>
+
+<style>
+footer{color:var(--muted);font-size:.85rem;margin-top:32px;padding-top:16px;border-top:1px solid var(--rule)}
+</style>
+<footer>Les exemples sont des ordres de grandeur, pas des notes de calcul : pour un ouvrage ou un placement, le chiffre exact passe par le calcul complet.</footer>
+</div>
+
+<script>
+const DATA = [
+{n:1,name:"Théorème de Pythagore",dom:"Géométrie",tags:"triangle equerre chantier terrasse diagonale 3 4 5 racine",
+ eq:"a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup>",
+ gist:"Dans un triangle rectangle, le <b>carré de l'hypoténuse</b> vaut la somme des carrés des deux autres côtés.",
+ says:"C'est la règle qui relie un angle droit à des longueurs. Elle marche dans les deux sens : si les trois longueurs vérifient l'égalité, l'angle est droit. C'est ce sens inverse qui sert le plus souvent.",
+ svg:`<svg viewBox="0 0 320 180" role="img" aria-label="Triangle rectangle 3-4-5 avec les carrés sur ses côtés">
+ <polygon points="90,140 210,140 90,50" class="stroke" fill="var(--card)"/>
+ <rect x="90" y="140" width="120" height="30" class="ac" fill="none"/>
+ <rect x="60" y="50" width="30" height="90" class="ac"/>
+ <path d="M90,128 h12 v12" class="hl"/>
+ <path d="M210,140 L90,50" class="hl"/>
+ <text x="150" y="162" class="lbl" text-anchor="middle">a = 4</text>
+ <text x="56" y="98" class="lbl" text-anchor="end">b = 3</text>
+ <text x="162" y="88" class="lbl">c = 5</text>
+ <text x="100" y="30" class="lbl2">16 + 9 = 25</text></svg>`,
+ cap:"Le triangle 3-4-5 : la seule façon simple de fabriquer un angle droit sans équerre.",
+ use:"Équerrer une terrasse, un mur de refend, un coffrage. On mesure 3 m sur un côté, 4 m sur l'autre : si la diagonale fait exactement 5 m, l'angle est droit. Sur un grand ouvrage on garde les mêmes proportions en plus grand (6-8-10, 12-16-20), c'est plus précis.",
+ tip:"Même formule pour la diagonale d'un écran, la longueur d'un câble en diagonale dans une pièce, ou la distance à vol d'oiseau entre deux points d'une carte."},
+
+{n:2,name:"Loi de l'inverse du carré",dom:"Physique",tags:"lumiere flash photographe photo eclairage wifi son chauffage distance diaphragme",
+ eq:"E = I / d<sup>2</sup>",
+ gist:"L'éclairement reçu <b>divise par quatre</b> quand on double la distance à la source.",
+ says:"La lumière qui part d'un point s'étale sur une sphère de plus en plus grande. À deux fois la distance, la même quantité de lumière couvre quatre fois plus de surface : chaque mètre carré en reçoit quatre fois moins.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Cône de lumière : la même lumière couvre 1, 4 puis 9 carrés">
+ <circle cx="26" cy="85" r="7" fill="var(--accent2)"/>
+ <path d="M26,85 L300,20 M26,85 L300,150" class="ac dash"/>
+ <rect x="104" y="69" width="32" height="32" class="hl" fill="var(--card)"/>
+ <rect x="176" y="53" width="64" height="64" class="hl" fill="none"/>
+ <g class="stroke" stroke-width="1" opacity=".5"><path d="M208,53 v64 M176,85 h64"/></g>
+ <text x="120" y="118" class="lbl2" text-anchor="middle">1 m — 1 part</text>
+ <text x="208" y="134" class="lbl2" text-anchor="middle">2 m — ¼ par carré</text>
+ <text x="26" y="110" class="lbl2" text-anchor="middle">source</text></svg>`,
+ cap:"Doubler la distance, c'est étaler la même lumière sur quatre fois plus de surface.",
+ use:"C'est le vrai calcul du photographe au flash. Le sujet est à 2 m et bien exposé ; vous reculez à 4 m : il manque deux diaphragmes, pas un. Pour rattraper, il faut quatre fois plus de puissance. À l'inverse, rapprocher le flash de 3 m à 1,5 m en studio, c'est gagner deux diaphragmes gratuitement.",
+ tip:"Même loi pour le son, le Wi-Fi, le rayonnement d'un radiateur et le signal d'une antenne : à distance double, un quart de l'intensité."},
+
+{n:3,name:"Équation de Bernoulli",dom:"Physique",tags:"fluide air eau vitesse pression avion aile pulverisateur cheminee tirage douche venturi",
+ eq:"p + ½ρv<sup>2</sup> + ρgh = constante",
+ gist:"Dans un fluide qui coule, <b>là où ça va plus vite, la pression est plus basse</b>.",
+ says:"L'énergie d'un filet de fluide se partage entre trois postes : la pression, la vitesse et la hauteur. Si l'un augmente, un autre doit baisser. En pratique on retient le couple vitesse/pression, à hauteur constante.",
+ svg:`<svg viewBox="0 0 320 160" role="img" aria-label="Tube de Venturi : la section se rétrécit, la vitesse monte et la pression chute">
+ <path d="M20,40 H110 L150,62 H190 L230,40 H300" class="stroke"/>
+ <path d="M20,120 H110 L150,98 H190 L230,120 H300" class="stroke"/>
+ <path d="M30,80 h50 M100,80 h30 M200,80 h30 M250,80 h50" class="ac"/>
+ <path d="M150,80 h40" class="hl"/>
+ <path d="M186,75 l8,5 -8,5" class="hl"/>
+ <path d="M60,40 v-16 M170,62 v-38 M260,40 v-16" class="stroke dash" stroke-width="1"/>
+ <rect x="54" y="18" width="12" height="8" fill="var(--accent)"/>
+ <rect x="164" y="18" width="12" height="3" fill="var(--accent2)"/>
+ <rect x="254" y="18" width="12" height="8" fill="var(--accent)"/>
+ <text x="60" y="14" class="lbl2" text-anchor="middle">p forte</text>
+ <text x="170" y="14" class="lbl2" text-anchor="middle">p faible</text>
+ <text x="170" y="142" class="lbl2" text-anchor="middle">v élevée</text></svg>`,
+ cap:"Le rétrécissement accélère le fluide, et la pression y tombe.",
+ use:"C'est pour cela qu'un pulvérisateur aspire le liquide dans son tube, qu'un rideau de douche se colle aux jambes, et qu'une cheminée tire mieux quand il y a du vent sur le faîtage. C'est aussi, en partie, ce qui porte une aile d'avion : l'air passe plus vite sur l'extrados.",
+ tip:"Sur un chantier : deux bâtiments proches créent un couloir où l'air accélère. La dépression qui en résulte arrache les bâches mal fixées."},
+
+{n:4,name:"Identité d'Euler",dom:"Nombres",tags:"euler pi exponentielle imaginaire fourier son audio jpeg egaliseur signal",
+ eq:"e<sup>iπ</sup> + 1 = 0",
+ gist:"Les cinq constantes les plus importantes des mathématiques tiennent dans <b>une seule égalité</b>.",
+ says:"Multiplier par e<sup>iθ</sup>, c'est tourner d'un angle θ sur le cercle. Tourner d'un demi-tour (π) amène le point 1 sur le point −1 : d'où le +1 = 0. L'écriture relie la croissance (e), la rotation (π) et les nombres imaginaires (i).",
+ svg:`<svg viewBox="0 0 320 180" role="img" aria-label="Cercle unité : une rotation d'un demi-tour amène 1 sur moins 1">
+ <circle cx="160" cy="90" r="62" class="stroke dash"/>
+ <path d="M80,90 H250 M160,14 V166" class="stroke" stroke-width="1" opacity=".6"/>
+ <path d="M160,90 m62,0 a62,62 0 0 0 -124,0" class="hl"/>
+ <path d="M104,74 l-6,16 16,2" class="hl"/>
+ <circle cx="222" cy="90" r="4.5" fill="var(--accent)"/>
+ <circle cx="98" cy="90" r="4.5" fill="var(--accent2)"/>
+ <text x="232" y="106" class="lbl">1</text>
+ <text x="78" y="106" class="lbl">−1</text>
+ <text x="160" y="46" class="lbl2" text-anchor="middle">demi-tour = π</text></svg>`,
+ cap:"Partir de 1, tourner d'un demi-tour, arriver à −1.",
+ use:"L'usage quotidien n'est pas la formule elle-même mais ce qu'elle ouvre : l'analyse de Fourier. Chaque fois qu'un égaliseur sépare les graves des aigus, qu'une photo est compressée en JPEG, qu'un micro annule le bruit ambiant ou qu'un réseau 4G sépare les canaux, c'est cette rotation dans le plan complexe qui tourne.",
+ tip:"Les réducteurs de bruit d'un casque reposent exactement là-dessus : décomposer le son en rotations, inverser leur phase, les renvoyer."},
+
+{n:5,name:"Théorème de Thalès",dom:"Géométrie",tags:"thales proportion ombre hauteur arbre batiment mesure echelle plan maquette",
+ eq:"a / a′ = b / b′ = h / h′",
+ gist:"Deux triangles de <b>même forme</b> gardent les mêmes rapports entre leurs côtés, quelle que soit leur taille.",
+ says:"Si deux figures ont les mêmes angles, tous leurs côtés sont dans un même rapport. Mesurer le petit suffit pour connaître le grand, à condition de connaître une seule longueur commune.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Un bâton et son ombre donnent la hauteur d'un arbre par le même rapport">
+ <path d="M14,140 H306" class="stroke"/>
+ <path d="M70,140 V104" class="ac"/>
+ <path d="M70,104 L118,140" class="hl"/>
+ <path d="M220,140 V34" class="ac"/>
+ <path d="M220,34 L300,140" class="hl"/>
+ <path d="M70,146 H118 M220,146 H300" class="stroke dash" stroke-width="1"/>
+ <text x="60" y="124" class="lbl" text-anchor="end">h</text>
+ <text x="94" y="160" class="lbl2" text-anchor="middle">ombre</text>
+ <text x="212" y="90" class="lbl" text-anchor="end">h′</text>
+ <text x="260" y="160" class="lbl2" text-anchor="middle">ombre</text></svg>`,
+ cap:"Même soleil, mêmes angles : le rapport hauteur/ombre est identique pour les deux.",
+ use:"Mesurer la hauteur d'un arbre, d'un pignon ou d'un clocher sans y monter. On plante un bâton d'un mètre, on mesure son ombre (disons 0,60 m) et celle du bâtiment (12 m) : la hauteur vaut 12 × 1 / 0,60 = 20 m. Même principe pour lire une maquette ou un plan à l'échelle.",
+ tip:"La photographie l'utilise aussi : la taille d'un objet sur le capteur suit le rapport focale / distance. C'est pourquoi un portrait au 85 mm déforme moins qu'au 35 mm."},
+
+{n:6,name:"Intérêts composés",dom:"Argent",tags:"interet credit epargne placement capital banque taux emprunt regle 72",
+ eq:"C = C<sub>0</sub> (1 + t)<sup>n</sup>",
+ gist:"Les intérêts produisent eux-mêmes des intérêts : la croissance est <b>exponentielle, pas linéaire</b>.",
+ says:"Chaque année, le capital est multiplié par (1 + t). Au bout de n années on multiplie n fois de suite, ce qui fait apparaître une puissance. L'écart avec une progression linéaire reste faible les premières années puis devient énorme.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Courbe des intérêts composés comparée à une droite d'intérêts simples">
+ <path d="M34,140 H300 M34,140 V18" class="stroke" stroke-width="1.2"/>
+ <path d="M34,140 L290,96" class="ac dash"/>
+ <path d="M34,140 C120,136 200,112 290,26" class="hl"/>
+ <circle cx="290" cy="26" r="4" fill="var(--accent2)"/>
+ <circle cx="290" cy="96" r="4" fill="var(--accent)"/>
+ <text x="286" y="18" class="lbl2" text-anchor="end">composés</text>
+ <text x="286" y="112" class="lbl2" text-anchor="end">simples</text>
+ <text x="166" y="158" class="lbl2" text-anchor="middle">années</text></svg>`,
+ cap:"La différence entre les deux courbes est tout l'intérêt de commencer tôt.",
+ use:"La même formule sert des deux côtés du guichet : pour une épargne qui grossit, et pour un crédit dont le coût gonfle. Règle de calcul mental utile, dite règle de 72 : un capital double en 72 / t années. À 4 % l'an, un placement double en 18 ans ; à 6 %, en 12 ans.",
+ tip:"Appliquée à l'inflation, elle dit la même chose en négatif : à 2 % par an, le pouvoir d'achat d'une somme gardée en liquide est divisé par deux en 36 ans."},
+
+{n:7,name:"Loi normale (courbe de Gauss)",dom:"Hasard",tags:"gauss normale cloche ecart type tolerance qualite usinage controle moyenne 68 95",
+ eq:"68 % à ±1σ · 95 % à ±2σ · 99,7 % à ±3σ",
+ gist:"Quand beaucoup de petits aléas s'additionnent, les résultats se rangent en <b>cloche autour de la moyenne</b>.",
+ says:"La courbe est entièrement décrite par deux nombres : la moyenne, qui dit où est le centre, et l'écart-type σ, qui dit si la cloche est étroite ou large. Les trois pourcentages se retiennent une fois pour toutes.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Courbe en cloche avec les zones à un, deux et trois écarts-types">
+ <path d="M20,138 H300" class="stroke" stroke-width="1.2"/>
+ <path d="M30,138 C90,138 108,24 160,24 C212,24 230,138 290,138" class="hl"/>
+ <path d="M112,138 C130,120 140,24 160,24 C180,24 190,120 208,138 Z" class="fillac" stroke="none"/>
+ <path d="M112,138 V30 M208,138 V30 M64,138 V110 M256,138 V110" class="stroke dash" stroke-width="1"/>
+ <text x="160" y="92" class="lbl2" text-anchor="middle">68 %</text>
+ <text x="160" y="156" class="lbl2" text-anchor="middle">moyenne</text>
+ <text x="112" y="152" class="lbl2" text-anchor="middle">−σ</text>
+ <text x="208" y="152" class="lbl2" text-anchor="middle">+σ</text>
+ <text x="64" y="152" class="lbl2" text-anchor="middle">−2σ</text>
+ <text x="256" y="152" class="lbl2" text-anchor="middle">+2σ</text></svg>`,
+ cap:"Les écarts-types découpent la cloche en tranches dont les parts sont toujours les mêmes.",
+ use:"C'est l'outil du contrôle qualité en atelier. Si une pièce doit faire 820 mm et que la machine sort un écart-type de 0,5 mm, alors 95 % des pièces tomberont entre 819 et 821 mm, et 3 pièces sur 1000 sortiront de ±1,5 mm. Choisir une tolérance, c'est choisir son taux de rebut.",
+ tip:"La règle marche aussi à l'envers : un atelier qui dépasse régulièrement ±3σ n'a pas de malchance, il a un réglage qui a dérivé."},
+
+{n:8,name:"Somme des premiers entiers",dom:"Nombres",tags:"gauss somme entiers poignees de main combinaisons paires cables reseau tournoi",
+ eq:"1 + 2 + … + n = n(n+1) / 2",
+ gist:"Additionner tous les nombres jusqu'à n se fait <b>d'un seul coup</b>, sans les additionner.",
+ says:"On écrit la somme à l'endroit puis à l'envers et on les empile : chaque colonne vaut n+1, et il y a n colonnes. Le total double est donc n(n+1), d'où la division par deux.",
+ svg:`<svg viewBox="0 0 320 160" role="img" aria-label="Deux escaliers emboîtés forment un rectangle de n sur n plus un">
+ <g class="stroke" stroke-width="1"><rect x="60" y="112" width="24" height="24"/><rect x="84" y="112" width="24" height="24"/><rect x="108" y="112" width="24" height="24"/><rect x="132" y="112" width="24" height="24"/>
+ <rect x="60" y="88" width="24" height="24"/><rect x="84" y="88" width="24" height="24"/><rect x="108" y="88" width="24" height="24"/>
+ <rect x="60" y="64" width="24" height="24"/><rect x="84" y="64" width="24" height="24"/>
+ <rect x="60" y="40" width="24" height="24"/></g>
+ <g fill="var(--accent)" opacity=".18"><rect x="156" y="40" width="24" height="24"/><rect x="132" y="40" width="24" height="24"/><rect x="108" y="40" width="24" height="24"/><rect x="84" y="40" width="24" height="24"/>
+ <rect x="156" y="64" width="24" height="24"/><rect x="132" y="64" width="24" height="24"/><rect x="108" y="64" width="24" height="24"/>
+ <rect x="156" y="88" width="24" height="24"/><rect x="132" y="88" width="24" height="24"/>
+ <rect x="156" y="112" width="24" height="24"/></g>
+ <rect x="60" y="40" width="120" height="96" class="hl"/>
+ <text x="120" y="152" class="lbl2" text-anchor="middle">n + 1 = 5</text>
+ <text x="52" y="92" class="lbl2" text-anchor="end">n = 4</text>
+ <text x="210" y="92" class="lbl">= 20 / 2 = 10</text></svg>`,
+ cap:"Deux escaliers identiques font un rectangle : la somme en est la moitié.",
+ use:"Elle répond à toutes les questions de « chacun avec chacun ». Combien de poignées de main dans une réunion de 12 personnes ? 11 × 12 / 2 = 66. Combien de liaisons entre 8 postes d'un réseau maillé, de matchs dans un tournoi toutes rondes, de comparaisons entre 20 devis à croiser deux à deux : même calcul.",
+ tip:"C'est aussi pourquoi un projet à 10 intervenants est bien plus lourd qu'un projet à 5 : les canaux de coordination passent de 10 à 45."},
+
+{n:9,name:"Loi des cosinus",dom:"Géométrie",tags:"al-kashi cosinus triangle quelconque charpente releve terrain distance angle arbaletrier",
+ eq:"c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> − 2ab·cos C",
+ gist:"Pythagore pour <b>tous</b> les triangles : le terme en cosinus corrige l'angle qui n'est pas droit.",
+ says:"Quand l'angle C vaut 90°, son cosinus est nul et on retrouve exactement Pythagore. Quand l'angle est aigu, le cosinus est positif et le troisième côté raccourcit ; quand il est obtus, il s'allonge.",
+ svg:`<svg viewBox="0 0 320 160" role="img" aria-label="Triangle quelconque avec l'angle C entre les côtés a et b">
+ <polygon points="54,130 268,130 150,36" class="stroke" fill="var(--card)"/>
+ <path d="M54,130 L150,36" class="ac"/>
+ <path d="M268,130 L150,36" class="ac"/>
+ <path d="M54,130 H268" class="hl"/>
+ <path d="M150,36 m-16,13 a21,21 0 0 0 32,0" class="hl" stroke-width="1.6"/>
+ <text x="150" y="70" class="lbl" text-anchor="middle">C</text>
+ <text x="90" y="80" class="lbl" text-anchor="end">b</text>
+ <text x="222" y="80" class="lbl">a</text>
+ <text x="160" y="148" class="lbl" text-anchor="middle">c</text></svg>`,
+ cap:"Deux côtés et l'angle entre eux suffisent pour connaître le troisième.",
+ use:"Indispensable dès qu'un ouvrage n'est pas d'équerre : longueur d'un arbalétrier sur une croupe biaise, entraxe réel dans un pan coupé, côté manquant d'une parcelle relevée au décamètre. On mesure deux côtés et l'angle, on en déduit le troisième sans tracer.",
+ tip:"Sa sœur, la loi des sinus (a/sin A = b/sin B), fait l'inverse : elle donne les angles quand on connaît les longueurs."},
+
+{n:10,name:"Volume du cylindre",dom:"Géométrie",tags:"volume cylindre cuve beton fondation litres pi rayon tuyau citerne",
+ eq:"V = πr<sup>2</sup>h",
+ gist:"Un volume rond, c'est <b>l'aire du disque</b> multipliée par la hauteur.",
+ says:"Tous les volumes « droits » suivent la même logique : aire de la base × hauteur. Le π vient du disque. Attention au rayon, pas au diamètre : une erreur de facteur 2 en devient une de facteur 4.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Cylindre avec son rayon et sa hauteur">
+ <ellipse cx="160" cy="42" rx="62" ry="18" class="stroke" fill="var(--card)"/>
+ <path d="M98,42 V128" class="stroke"/>
+ <path d="M222,42 V128" class="stroke"/>
+ <path d="M98,128 a62,18 0 0 0 124,0" class="stroke"/>
+ <path d="M98,128 a62,18 0 0 1 124,0" class="stroke dash" stroke-width="1"/>
+ <path d="M160,42 H222" class="hl"/>
+ <path d="M244,42 V128" class="ac"/>
+ <path d="M240,48 l4,-6 4,6 M240,122 l4,6 4,-6" class="ac" stroke-width="1.4"/>
+ <text x="190" y="34" class="lbl" text-anchor="middle">r</text>
+ <text x="256" y="90" class="lbl">h</text></svg>`,
+ cap:"Le disque du dessus, poussé sur toute la hauteur.",
+ use:"Compter le béton d'un trou de fondation de 40 cm de diamètre sur 1,20 m : 3,14 × 0,20² × 1,20 = 0,15 m³, soit environ 7 trous par mètre cube. Même calcul pour le contenu d'une cuve de récupération d'eau, d'un fût ou d'une gaine.",
+ tip:"Pour une cuve couchée, le calcul partiel est nettement plus pénible : mieux vaut une jauge graduée qu'une formule."},
+
+{n:11,name:"Relation d'Euler des polyèdres",dom:"Nombres",tags:"euler polyedre sommets aretes faces cube topologie maillage 3d modele",
+ eq:"S − A + F = 2",
+ gist:"Pour tout solide sans trou : <b>sommets − arêtes + faces = 2</b>, toujours.",
+ says:"Le résultat ne dépend ni des longueurs, ni des angles, ni de la forme : on peut déformer le solide comme une pâte, le compte reste 2. C'est l'un des premiers énoncés de topologie.",
+ svg:`<svg viewBox="0 0 320 160" role="img" aria-label="Cube avec 8 sommets, 12 arêtes et 6 faces">
+ <path d="M90,56 H206 V140 H90 Z" class="stroke" fill="var(--card)"/>
+ <path d="M90,56 L126,24 H242 L206,56" class="stroke"/>
+ <path d="M242,24 V108 L206,140" class="stroke"/>
+ <path d="M126,24 V108 H242 M126,108 L90,140" class="stroke dash" stroke-width="1"/>
+ <g fill="var(--accent2)"><circle cx="90" cy="56" r="3.5"/><circle cx="206" cy="56" r="3.5"/><circle cx="206" cy="140" r="3.5"/><circle cx="90" cy="140" r="3.5"/><circle cx="126" cy="24" r="3.5"/><circle cx="242" cy="24" r="3.5"/><circle cx="242" cy="108" r="3.5"/><circle cx="126" cy="108" r="3.5"/></g>
+ <text x="160" y="156" class="lbl2" text-anchor="middle">8 − 12 + 6 = 2</text></svg>`,
+ cap:"Cube, pyramide, ballon de football : le compte tombe toujours sur 2.",
+ use:"Elle sert de contrôle de cohérence sur un maillage 3D : si un modèle exporté ne vérifie pas la relation, il a un trou, une face manquante ou une arête en double. Les logiciels de CAO et d'impression 3D s'en servent pour détecter un solide non étanche avant la découpe.",
+ tip:"Pour un solide avec un trou traversant, comme un anneau, le résultat vaut 0 au lieu de 2 : le nombre compte les trous."},
+
+{n:12,name:"Décroissance exponentielle",dom:"Analyse",tags:"refroidissement cafe batterie condensateur charge demi vie temperature newton tau",
+ eq:"T(t) = T<sub>∞</sub> + ΔT · e<sup>−t/τ</sup>",
+ gist:"Un écart à l'équilibre se résorbe <b>toujours du même pourcentage</b> par unité de temps.",
+ says:"Un corps chaud perd d'autant plus vite qu'il est loin de la température ambiante. L'écart diminue donc de façon proportionnelle à lui-même : rapide au début, de plus en plus lent ensuite. Après une durée τ il ne reste que 37 % de l'écart, après 3τ environ 5 %.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Courbe de refroidissement tendant vers la température ambiante">
+ <path d="M34,142 H300 M34,142 V16" class="stroke" stroke-width="1.2"/>
+ <path d="M34,120 H300" class="ac dash"/>
+ <path d="M34,26 C100,96 160,114 300,118" class="hl"/>
+ <path d="M96,142 V74" class="stroke dash" stroke-width="1"/>
+ <circle cx="96" cy="74" r="4" fill="var(--accent2)"/>
+ <text x="300" y="112" class="lbl2" text-anchor="end">ambiante</text>
+ <text x="96" y="158" class="lbl2" text-anchor="middle">τ</text>
+ <text x="110" y="64" class="lbl2">37 % de l'écart</text></svg>`,
+ cap:"La chute est franche au début, puis la courbe s'aplatit sans jamais toucher la ligne.",
+ use:"Le café refroidit ainsi : si vous devez vous absenter dix minutes et voulez la boisson la plus chaude au retour, ajoutez le lait froid tout de suite. Un café moins chaud perd moins vite. Même loi pour la décharge d'une batterie au repos, la charge d'un condensateur ou la mise en température d'une pièce après une coupure de chauffage.",
+ tip:"En acoustique de bâtiment, le temps de réverbération suit la même courbe : c'est le temps mis par le son pour perdre 60 dB."},
+
+{n:13,name:"Paradoxe des anniversaires",dom:"Hasard",tags:"anniversaire probabilite collision hasard 23 personnes doublon identifiant mot de passe",
+ eq:"P = 1 − (365 × 364 × … × (365−n+1)) / 365<sup>n</sup>",
+ gist:"Dans un groupe de <b>23 personnes</b>, il y a déjà une chance sur deux que deux partagent leur anniversaire.",
+ says:"On ne cherche pas quelqu'un qui partage VOTRE date, mais n'importe quelle paire. Or le nombre de paires grimpe en n(n+1)/2 : à 23 personnes il y a déjà 253 paires à tester, pas 22.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Probabilité de coïncidence en fonction du nombre de personnes">
+ <path d="M34,142 H300 M34,142 V16" class="stroke" stroke-width="1.2"/>
+ <path d="M34,79 H300" class="ac dash"/>
+ <path d="M34,142 C80,138 120,96 150,79 C190,56 230,26 300,22" class="hl"/>
+ <path d="M150,142 V79" class="stroke dash" stroke-width="1"/>
+ <circle cx="150" cy="79" r="4.5" fill="var(--accent2)"/>
+ <text x="40" y="74" class="lbl2">50 %</text>
+ <text x="150" y="158" class="lbl2" text-anchor="middle">23 personnes</text>
+ <text x="296" y="38" class="lbl2" text-anchor="end">70 pers. : 99,9 %</text></svg>`,
+ cap:"La probabilité monte bien plus vite que l'intuition ne le dit.",
+ use:"Deux classes de 25 élèves : il est plus probable qu'improbable que deux enfants fêtent le même jour. Le même calcul sert en informatique : c'est lui qui fixe la longueur des identifiants et des empreintes pour que deux fichiers différents ne reçoivent jamais le même code.",
+ tip:"Retenez l'ordre de grandeur : une collision devient probable autour de la racine carrée du nombre de possibilités, pas de sa moitié."},
+
+{n:14,name:"La dérivée",dom:"Analyse",tags:"derivee vitesse instantanee tangente pente acceleration regulateur variation",
+ eq:"f′(x) = lim (f(x+h) − f(x)) / h",
+ gist:"La dérivée, c'est la <b>pente locale</b> : la vitesse à laquelle une quantité change à cet instant précis.",
+ says:"On prend deux points de la courbe, on calcule la pente entre eux, puis on les rapproche jusqu'à les confondre. Ce qui reste est la pente de la tangente, c'est-à-dire le taux de variation instantané.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Courbe avec une sécante qui devient tangente">
+ <path d="M34,142 H300 M34,142 V16" class="stroke" stroke-width="1.2"/>
+ <path d="M44,132 C120,128 170,92 290,24" class="stroke"/>
+ <path d="M96,124 L250,44" class="ac dash"/>
+ <path d="M130,128 L240,62" class="hl"/>
+ <circle cx="178" cy="98" r="4.5" fill="var(--accent2)"/>
+ <path d="M178,98 h40 v-24" class="stroke dash" stroke-width="1"/>
+ <text x="222" y="112" class="lbl2">h</text>
+ <text x="248" y="82" class="lbl2">pente</text></svg>`,
+ cap:"La sécante bascule en tangente quand les deux points se rejoignent.",
+ use:"C'est ce que lit un compteur de vitesse : non pas la distance parcourue, mais sa variation instantanée. Un régulateur de chauffage, un pilote automatique ou un correcteur d'exposition font la même chose : ils réagissent moins à l'écart qu'à la vitesse à laquelle l'écart se creuse.",
+ tip:"En gestion, le même raisonnement distingue un chiffre d'affaires élevé d'un chiffre d'affaires qui accélère. Ce sont deux informations différentes."},
+
+{n:15,name:"Logarithme et décibels",dom:"Analyse",tags:"logarithme decibel bruit richter ph diaphragme ev photo echelle sonore",
+ eq:"L = 10 · log<sub>10</sub>(I / I<sub>0</sub>)",
+ gist:"Le logarithme transforme les <b>multiplications en additions</b> : il range les très grands écarts sur une échelle lisible.",
+ says:"Nos sens perçoivent des rapports, pas des différences : passer de 1 à 2 se sent comme passer de 100 à 200. Le logarithme épouse cette perception. Chaque palier fixe correspond à une multiplication constante.",
+ svg:`<svg viewBox="0 0 320 150" role="img" aria-label="Échelle de décibels avec le doublement d'énergie tous les 3 dB">
+ <path d="M30,96 H300" class="stroke"/>
+ <g class="stroke" stroke-width="1.4"><path d="M44,96 v-12 M98,96 v-12 M152,96 v-12 M206,96 v-12 M260,96 v-12"/></g>
+ <path d="M44,112 H98" class="hl"/>
+ <path d="M94,108 l5,4 -5,4" class="hl"/>
+ <text x="44" y="78" class="lbl2" text-anchor="middle">60</text>
+ <text x="98" y="78" class="lbl2" text-anchor="middle">70</text>
+ <text x="152" y="78" class="lbl2" text-anchor="middle">80</text>
+ <text x="206" y="78" class="lbl2" text-anchor="middle">90</text>
+ <text x="260" y="78" class="lbl2" text-anchor="middle">100 dB</text>
+ <text x="71" y="134" class="lbl2" text-anchor="middle">×10 d'énergie</text>
+ <text x="206" y="134" class="lbl2" text-anchor="middle">scie circulaire</text></svg>`,
+ cap:"Dix décibels de plus, c'est dix fois plus d'énergie sonore.",
+ use:"Sur un chantier, 85 dB est le seuil où la protection auditive devient obligatoire ; une scie à 100 dB envoie trente fois plus d'énergie qu'une conversation à 65 dB, alors que le chiffre ne fait que passer de 65 à 100. En photo, les diaphragmes et les IL sont des logarithmes en base 2 : chaque cran double ou divise par deux la lumière.",
+ tip:"Même logique pour l'échelle de Richter (un degré = environ 32 fois plus d'énergie) et pour le pH."},
+
+{n:16,name:"Nombre d'or",dom:"Nombres",tags:"nombre or phi fibonacci proportion composition photo design rectangle spirale",
+ eq:"φ = (1 + √5) / 2 ≈ 1,618",
+ gist:"La seule proportion où <b>le tout est au grand ce que le grand est au petit</b>.",
+ says:"Coupez un segment de sorte que le rapport entre le tout et la grande part égale le rapport entre la grande et la petite : ce rapport unique est φ. Il apparaît aussi comme limite des rapports de la suite de Fibonacci (1, 1, 2, 3, 5, 8, 13, 21…).",
+ svg:`<svg viewBox="0 0 320 160" role="img" aria-label="Rectangle d'or découpé en un carré et un rectangle semblable">
+ <rect x="40" y="36" width="240" height="148" class="stroke" fill="var(--card)"/>
+ <rect x="40" y="36" width="148" height="148" class="hl" fill="none"/>
+ <path d="M188,36 V184" class="hl"/>
+ <path d="M40,184 a148,148 0 0 0 148,-148" class="ac"/>
+ <path d="M188,184 a92,92 0 0 0 92,-92" class="ac"/>
+ <text x="114" y="26" class="lbl2" text-anchor="middle">carré</text>
+ <text x="234" y="26" class="lbl2" text-anchor="middle">même proportion</text></svg>`,
+ cap:"On retire un carré, et le rectangle restant a exactement la même forme.",
+ use:"En cadrage photo et en mise en page, placer le sujet sur une division en 1,618 plutôt qu'au centre donne une image plus dynamique — c'est l'ancêtre de la règle des tiers, qui en est une approximation plus simple (1,5 au lieu de 1,618). En menuiserie et en architecture, il sert à proportionner des panneaux, des travées ou des montants sans que l'œil accroche.",
+ tip:"Attention aux légendes : les coquillages, le Parthénon et la carte bancaire n'obéissent pas vraiment à φ. La proportion plaît, mais elle n'est pas une loi de la nature."},
+
+{n:17,name:"Suite de Fibonacci",dom:"Nombres",tags:"fibonacci suite lapins tournesol pomme de pin miles kilometres escalier scrum estimation phi spirale",
+ eq:"F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub>",
+ gist:"Chaque terme est la <b>somme des deux précédents</b> : 1, 1, 2, 3, 5, 8, 13, 21, 34, 55…",
+ says:"La règle est la plus simple possible, mais le rapport de deux termes consécutifs se rapproche du nombre d'or : 8/5 = 1,600, puis 21/13 = 1,615, puis 55/34 = 1,6176. La suite est donc la version entière, comptable, de φ.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Chaîne d'additions de la suite de Fibonacci et rapports qui convergent">
+ <g class="stroke" stroke-width="1.2" fill="var(--card)"><rect x="18" y="40" width="32" height="30" rx="4"/><rect x="58" y="40" width="32" height="30" rx="4"/><rect x="98" y="40" width="32" height="30" rx="4"/><rect x="138" y="40" width="32" height="30" rx="4"/><rect x="178" y="40" width="32" height="30" rx="4"/><rect x="218" y="40" width="32" height="30" rx="4"/><rect x="258" y="40" width="40" height="30" rx="4"/></g>
+ <g class="lbl" text-anchor="middle"><text x="34" y="60">1</text><text x="74" y="60">1</text><text x="114" y="60">2</text><text x="154" y="60">3</text><text x="194" y="60">5</text><text x="234" y="60">8</text><text x="278" y="60">13</text></g>
+ <path d="M34,78 q20,22 40,0" class="ac"/>
+ <path d="M74,78 q20,22 40,0" class="ac"/>
+ <path d="M114,78 q20,22 40,0" class="hl"/>
+ <path d="M154,78 q20,22 40,0" class="hl"/>
+ <path d="M194,78 q20,22 40,0" class="hl"/>
+ <path d="M234,78 q22,22 44,0" class="hl"/>
+ <text x="160" y="126" class="lbl2" text-anchor="middle">3 + 5 = 8 · 5 + 8 = 13</text>
+ <text x="160" y="148" class="lbl2" text-anchor="middle">8/5 = 1,600 → 21/13 = 1,615 → 55/34 = 1,6176 → φ</text></svg>`,
+ cap:"Une addition à chaque pas, et un rapport qui se stabilise sur 1,618.",
+ use:"L'astuce la plus utile en voyage : deux termes voisins convertissent les miles en kilomètres, parce que le facteur réel vaut 1,609. 5 miles font 8 km, 8 miles font 13 km, 13 miles font 21 km. L'erreur reste sous 1 %. En gestion de projet, les estimations se cotent souvent en 1, 2, 3, 5, 8, 13 : les écarts grandissent comme l'incertitude.",
+ tip:"Autre fait concret : le nombre de façons de monter un escalier de n marches par pas de une ou deux marches est exactement F<sub>n+1</sub>. Pour 10 marches, 89 chemins possibles."},
+
+{n:18,name:"Transformation de Fourier",dom:"Analyse",tags:"fourier spectre frequence son mp3 jpeg egaliseur shazam vibration roulement irm analyse vibratoire",
+ eq:"F(ν) = ∫ f(t) e<sup>−2iπνt</sup> dt",
+ gist:"Tout signal se décompose en une <b>somme de sinusoïdes pures</b>, et la transformation en donne la liste.",
+ says:"À gauche, un signal vu dans le temps : une ondulation compliquée dont on ne tire rien à l'œil. À droite, le même signal vu en fréquences : quelques barres qui disent exactement quelles notes le composent et avec quelle force. C'est le même objet dans deux langues, et l'opération se fait dans les deux sens sans rien perdre.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Un signal temporel compliqué devient quelques barres de fréquences">
+ <path d="M14,132 H120 M14,132 V28" class="stroke" stroke-width="1.2"/>
+ <path d="M16,80 q8,-34 16,0 q8,30 16,-6 q8,-38 16,10 q8,32 16,-8 q8,-28 16,6 q8,26 10,-4" class="hl"/>
+ <text x="67" y="150" class="lbl2" text-anchor="middle">temps</text>
+ <path d="M134,80 H166" class="ac"/>
+ <path d="M160,74 l7,6 -7,6" class="ac"/>
+ <path d="M182,132 H306 M182,132 V28" class="stroke" stroke-width="1.2"/>
+ <g fill="var(--accent)" opacity=".75"><rect x="200" y="52" width="14" height="80"/><rect x="232" y="88" width="14" height="44"/><rect x="264" y="110" width="14" height="22"/></g>
+ <text x="207" y="46" class="lbl2" text-anchor="middle">grave</text>
+ <text x="271" y="104" class="lbl2" text-anchor="middle">aigu</text>
+ <text x="244" y="150" class="lbl2" text-anchor="middle">fréquences</text></svg>`,
+ cap:"Le même son, d'abord dans le temps, puis en fréquences.",
+ use:"C'est le diagnostic des machines tournantes. Un roulement qui commence à marquer ne s'entend pas dans le bruit général, mais il fait apparaître une raie nette à une fréquence précise, liée à sa vitesse de rotation. Une application de téléphone posée sur le carter suffit souvent à la voir et à planifier le changement avant la casse.",
+ tip:"Le MP3, le JPEG, l'égaliseur, la reconnaissance d'un morceau par le téléphone et l'image d'une IRM passent tous par cette même décomposition."},
+
+{n:19,name:"Équations de Maxwell",dom:"Physique",tags:"maxwell electromagnetisme induction bobine transformateur induction plaque chargeur sans fil antenne wifi lumiere",
+ eq:"∇·E = ρ/ε<sub>0</sub> · ∇·B = 0 · ∇×E = −∂B/∂t · ∇×B = μ<sub>0</sub>(J + ε<sub>0</sub> ∂E/∂t)",
+ gist:"Quatre lignes qui contiennent <b>toute l'électricité, tout le magnétisme et la lumière</b>.",
+ says:"Les deux dernières sont celles qui servent tous les jours : un champ magnétique qui varie crée un courant, et un courant crée un champ magnétique. Chacun engendre l'autre, ce qui permet à une onde de se propager toute seule dans le vide — la lumière, la radio, le Wi-Fi.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Un aimant qui se déplace devant une bobine y fait apparaître un courant">
+ <g class="stroke"><path d="M150,46 a14,14 0 0 1 0,28 a14,14 0 0 0 0,28 a14,14 0 0 1 0,28"/><path d="M164,46 a14,14 0 0 1 0,28 a14,14 0 0 0 0,28 a14,14 0 0 1 0,28"/><path d="M178,46 a14,14 0 0 1 0,28 a14,14 0 0 0 0,28 a14,14 0 0 1 0,28"/></g>
+ <path d="M150,46 H120 V140 H224 V46 H192" class="ac"/>
+ <circle cx="172" cy="140" r="13" class="ac" fill="var(--card)"/>
+ <text x="172" y="145" class="lbl" text-anchor="middle">A</text>
+ <rect x="36" y="58" width="58" height="26" class="hl" fill="var(--card)"/>
+ <text x="50" y="77" class="lbl">N</text>
+ <text x="82" y="77" class="lbl">S</text>
+ <path d="M100,71 H132" class="hl"/>
+ <path d="M126,65 l7,6 -7,6" class="hl"/>
+ <text x="66" y="44" class="lbl2" text-anchor="middle">on approche</text>
+ <text x="250" y="96" class="lbl2">courant</text></svg>`,
+ cap:"L'aimant ne touche rien : c'est sa variation qui fait le courant.",
+ use:"Tout appareil qui transforme du courant en mouvement ou l'inverse repose là-dessus : moteur, transformateur, alternateur, plaque à induction, chargeur de téléphone sans fil, détecteur de métaux et pince ampèremétrique. C'est aussi pourquoi un câble d'alimentation posé le long d'un câble réseau ou audio y injecte du bruit : on sépare les chemins de câbles pour cette raison.",
+ tip:"La formule dit aussi que la lumière est une onde électromagnétique, et donne sa vitesse à partir de deux constantes électriques, sans jamais parler d'optique."},
+
+{n:20,name:"Équations de Navier-Stokes",dom:"Physique",tags:"navier stokes fluide turbulence perte de charge pompe vmc aeraulique meteo cfd tourbillon viscosite",
+ eq:"ρ(∂v/∂t + v·∇v) = −∇p + μ∇<sup>2</sup>v + f",
+ gist:"La loi du mouvement de Newton, écrite pour <b>un fluide qui coule</b>.",
+ says:"À gauche, la masse du fluide multipliée par son accélération. À droite, ce qui le pousse : les différences de pression, le frottement interne (la viscosité) et la pesanteur. Le terme v·∇v, où la vitesse agit sur elle-même, rend l'équation non linéaire : c'est lui qui fabrique la turbulence, et c'est lui qu'on ne sait toujours pas résoudre en général.",
+ svg:`<svg viewBox="0 0 320 170" role="img" aria-label="Écoulement laminaire dans un tuyau puis tourbillons après un obstacle">
+ <path d="M14,36 H306 M14,134 H306" class="stroke"/>
+ <g class="ac"><path d="M30,56 h22 M30,76 h40 M30,96 h40 M30,116 h22"/><path d="M48,52 l6,4 -6,4 M66,72 l6,4 -6,4 M66,92 l6,4 -6,4 M48,112 l6,4 -6,4"/></g>
+ <rect x="132" y="74" width="12" height="24" fill="var(--ink)"/>
+ <path d="M170,70 a16,16 0 1 1 -14,16" class="hl"/>
+ <path d="M156,86 l-2,-9 8,3" class="hl"/>
+ <path d="M222,104 a16,16 0 1 0 14,-16" class="hl"/>
+ <path d="M236,88 l2,9 -8,-3" class="hl"/>
+ <path d="M262,66 a14,14 0 1 1 -12,14" class="hl"/>
+ <text x="58" y="152" class="lbl2" text-anchor="middle">laminaire</text>
+ <text x="230" y="152" class="lbl2" text-anchor="middle">turbulent</text></svg>`,
+ cap:"Un simple obstacle suffit à faire basculer l'écoulement dans le désordre.",
+ use:"Elle est derrière tout dimensionnement de réseau : pertes de charge d'une boucle de chauffage, choix d'une pompe, diamètre d'une gaine de VMC, débit d'un conduit de fumée. Elle explique aussi pourquoi le même débit dans un tuyau trop étroit devient bruyant : l'écoulement passe en turbulent et la perte de charge monte au carré de la vitesse.",
+ tip:"Prouver que ses solutions restent toujours régulières est l'un des sept problèmes du millénaire, doté d'un million de dollars, encore ouvert. En pratique on ne la résout pas : on la simule, maille par maille."}
+];
+
+const DOMS = ["Tous","Géométrie","Analyse","Hasard","Physique","Argent","Nombres"];
+let state = {dom:"Tous", q:"", open:[1]};
+
+const list = document.getElementById('list');
+const chips = document.getElementById('chips');
+const empty = document.getElementById('empty');
+const qEl = document.getElementById('q');
+document.getElementById('total').textContent = DATA.length;
+
+function fmt(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+
+function render(){
+  chips.innerHTML = DOMS.map(d =>
+    `<button class="chip" type="button" data-dom="${d}" aria-pressed="${state.dom===d}">${d}</button>`).join('');
+
+  const q = fmt(state.q);
+  const shown = DATA.filter(f =>
+    (state.dom==="Tous" || f.dom===state.dom) &&
+    (!q || fmt(f.name+' '+f.dom+' '+f.tags+' '+f.gist+' '+f.use).includes(q)));
+
+  list.innerHTML = shown.map(f => {
+    const open = state.open.includes(f.n);
+    return `<article class="card${open?' open':''}" data-n="${f.n}">
+      <button class="head" type="button" aria-expanded="${open}">
+        <span class="num">${String(f.n).padStart(2,'0')}</span>
+        <span class="name">${f.name}</span>
+        <span class="caret" aria-hidden="true">▾</span>
+        <span class="dom">${f.dom}</span>
+        <span class="eq">${f.eq}</span>
+        <span class="gist">${f.gist}</span>
+      </button>
+      <div class="body">
+        <h3>Ce que ça dit</h3>
+        <p>${f.says}</p>
+        <figure class="fig">${f.svg}<figcaption>${f.cap}</figcaption></figure>
+        <h3>Au quotidien</h3>
+        <p>${f.use}</p>
+        <div class="tip">${f.tip}</div>
+      </div>
+    </article>`;
+  }).join('');
+
+  empty.style.display = shown.length ? 'none' : 'block';
+  save();
+}
+
+document.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip){ state.dom = chip.dataset.dom; render(); return; }
+  const head = e.target.closest('.head');
+  if (head){
+    const n = +head.closest('.card').dataset.n;
+    state.open = state.open.includes(n) ? state.open.filter(x=>x!==n) : state.open.concat(n);
+    render();
+  }
+});
+qEl.addEventListener('input', () => { state.q = qEl.value; render(); });
+
+const hot = window.claude?.hot;
+function save(){ hot?.snapshot(() => state); }
+function start(d){
+  if (d && d.dom) state = {dom:d.dom, q:d.q||'', open:d.open||[1]};
+  qEl.value = state.q;
+  render();
+}
+if (hot?.ready) hot.ready(start); else start({});
+</script>
+</body>
+</html>
